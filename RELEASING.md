@@ -15,6 +15,8 @@ that every check has been completed.
       CHANGELOG.md.
 - [ ] Review README.md, SECURITY.md, ACCESSIBILITY.md and SUPPORT.md for
       statements that became outdated.
+- [ ] Review docs/README.md and the architecture, privacy and browser guides.
+- [ ] Verify that example files still work or clearly document any known limitations.
 - [ ] Confirm no test credentials, API keys, access tokens, private URLs or
       personal data are present in the diff.
 

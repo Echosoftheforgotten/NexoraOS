@@ -1,29 +1,56 @@
 # Changelog
 
-All notable changes recorded for the packaged NEXORA OS build are listed here. This file is maintained manually; it is not an exhaustive commit history.
+This file records notable application and documentation changes. It is
+maintained manually and is not a complete commit history.
 
 ## [3.4.9] — 2026-12-21
 
 ### Security and reliability
-- Hardened the isolated Node execution environment against direct network access, guard removal and nested worker creation.
-- Limited terminal/Node output and file write sizes; preserved unchanged large virtual files during sandbox snapshots.
-- Protected the virtual filesystem root from destructive removal and rename operations.
-- Added recursive validation for persisted virtual filesystem data and safer rollback when persistence fails.
+- Hardened the isolated Node execution environment against direct network
+  access, guard removal and nested worker creation.
+- Limited terminal/Node output and file write sizes; preserved unchanged large
+  virtual files during sandbox snapshots.
+- Protected the virtual file-system root from destructive removal and rename
+  operations.
+- Added recursive validation for persisted virtual file-system data and safer
+  rollback when persistence fails.
 - Improved propagation of Node process exit codes to shell command chaining.
 - Sanitized imported and pasted document HTML.
-- Reduced permissions granted to embedded websites and validated installed website shortcut metadata and URLs.
+- Reduced permissions granted to embedded websites and validated installed
+  website shortcut metadata and URLs.
 - Improved cleanup of resources belonging to application windows.
-- Moved Python execution into a dedicated worker with stop/timeout handling and bounded output.
-- Bounded spreadsheet range evaluation and corrected circular-reference/error propagation.
-- Made Paint project loading transactional so a failed layer decode does not replace the currently open artwork.
+- Moved Python execution into a dedicated worker with stop/timeout handling
+  and bounded output.
+- Bounded spreadsheet range evaluation and corrected circular-reference and
+  formula-error propagation.
+- Made Paint project loading transactional so a failed layer decode does not
+  replace the currently open artwork.
 - Improved file-open/save behaviour for Notepad, Code Editor and Python Editor.
-- Improved handling of failed browser storage operations and oversized imports.
+
+### Documentation and project notices
+- Expanded the README with the application catalogue, local setup, hosted
+  website, virtual Terminal guide, data backup, privacy notes and troubleshooting.
+- Clarified the proprietary copyright notice and the limited view/fork rights
+  associated with public GitHub repositories.
+- Expanded security, accessibility and support guidance.
+- Added a dedicated support and troubleshooting guide.
 
 ### Verification
-- Added a 30-test Node.js regression suite covering selected filesystem, worker, editor, import, spreadsheet, permission and resource-cleanup invariants.
-- The packaged suite is intended to be run with `node --test tests/regression.test.cjs`.
+- The Node.js regression suite contains 30 targeted tests covering selected
+  file-system, worker, editor, import, spreadsheet, permission and
+  resource-cleanup invariants.
+- The suite was run for this documentation update with Node.js; 30 tests
+  passed and 0 failed.
+- The project owner reports that the deployed application is working in
+  their current environment. This does not certify every browser, device or
+  third-party provider combination.
 
 ### Known limitations
-- Live Chromium end-to-end verification has not been completed for this package.
-- External AI providers, public research APIs, CORS relays, model catalogues and free quotas remain subject to third-party availability and policy changes.
-- `file://` and HTTP/HTTPS origins have different browser security and storage behaviour.
+- External AI providers, public research APIs, CORS relays, model catalogues,
+  free quotas and regional availability remain subject to third-party
+  changes.
+- Browser storage is specific to the browser profile and origin. Data does
+  not automatically transfer between file URLs, local servers and the
+  hosted website.
+- NEXORA OS is a browser simulator, not a native operating system or a
+  security boundary for untrusted code.

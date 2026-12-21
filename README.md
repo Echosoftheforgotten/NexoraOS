@@ -205,7 +205,7 @@ Install Node.js 22 or newer, open a terminal in the repository root and run:
 node --test tests/*.test.cjs
 ~~~
 
-The suite contains 30 targeted runtime regression tests plus project-integrity checks for the HTML entry point, version banner, canonical project links and security guidance. It covers selected virtual-file-system, worker, editor, import, spreadsheet, permission and resource-cleanup behaviours.
+The suite includes targeted runtime regression tests, project-integrity checks and documentation/example checks. It covers selected virtual-file-system, worker, editor, import, spreadsheet, permission, resource-cleanup and repository-documentation behaviours.
 
 GitHub Actions runs the complete suite automatically on pushes and pull requests, using Node.js 22 and 24. The workflow is dependency-free: no npm install or build step is required.
 
@@ -220,22 +220,37 @@ NexoraOS/
 │   ├── workflows/ci.yml
 │   ├── dependabot.yml
 │   └── PULL_REQUEST_TEMPLATE.md
+├── docs/
+│   ├── decisions/
+│   ├── README.md
+│   ├── ARCHITECTURE.md
+│   ├── DATA-AND-PRIVACY.md
+│   ├── BROWSER-COMPATIBILITY.md
+│   └── MAINTAINING.md
+├── examples/
+│   ├── html/
+│   ├── javascript/
+│   ├── python/
+│   └── README.md
+├── screenshots/
+│   └── README.md
+├── tests/
+│   ├── regression.test.cjs
+│   ├── project-structure.test.cjs
+│   └── documentation.test.cjs
+├── .editorconfig
+├── .gitignore
 ├── index.html
 ├── README.md
 ├── LICENSE
-├── SECURITY.md
 ├── ACCESSIBILITY.md
 ├── CHANGELOG.md
-├── SUPPORT.md
-├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
-├── RELEASING.md
+├── CONTRIBUTING.md
 ├── QA-CHECKLIST.md
-├── tests/
-│   ├── regression.test.cjs
-│   └── project-structure.test.cjs
-└── screenshots/
-    └── README.md
+├── RELEASING.md
+├── SECURITY.md
+└── SUPPORT.md
 ~~~
 
 The screenshots directory currently contains instructions only. Genuine screenshots can be added after capturing them from the running application. Do not publish screenshots containing personal data, private conversations, API keys or access tokens.
@@ -268,3 +283,9 @@ Third-party components, providers, trademarks, APIs and data remain subject to t
 - Manual quality checklist: QA-CHECKLIST.md
 - Release checklist: RELEASING.md
 - Screenshots guidance: screenshots/README.md
+- Detailed documentation hub: docs/README.md
+- Architecture overview: docs/ARCHITECTURE.md
+- Data and privacy guide: docs/DATA-AND-PRIVACY.md
+- Browser compatibility guide: docs/BROWSER-COMPATIBILITY.md
+- Maintainer guide: docs/MAINTAINING.md
+- Practice examples: examples/README.md

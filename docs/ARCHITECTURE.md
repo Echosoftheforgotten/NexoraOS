@@ -1,6 +1,6 @@
 # NEXORA OS architecture overview
 
-**Application version described:** 3.4.9  
+**Application version described:** 3.4.10  
 **Implementation:** HTML, CSS and browser JavaScript  
 **Delivery:** Static GitHub Pages site
 

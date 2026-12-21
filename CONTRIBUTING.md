@@ -1,6 +1,6 @@
 # Contributing to NEXORA OS
 
-**Current application version:** 3.4.9  
+**Current application version:** 3.4.10  
 **Copyright:** (c) 2026 NEXORA. All rights reserved.
 
 Thank you for taking the time to report a problem or suggest an improvement.

@@ -236,6 +236,81 @@ test('CSV import rejects files larger than 2 MB before reading text', () => {
 });
 
 
+test('all inline classic application scripts parse as JavaScript', () => {
+  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  assert.ok(inlineScripts.length >= 2, 'Expected the early-boot and main application scripts');
+  for (const [index, match] of inlineScripts.entries()) {
+    const attributes = match[1] || '';
+    if (/\\btype\\s*=\\s*(["'])module\\1/i.test(attributes)) continue;
+    assert.doesNotThrow(
+      () => new vm.Script(match[2], { filename: `index.html:inline-script-${index + 1}` }),
+      `Inline script ${index + 1} must parse before browser execution`
+    );
+  }
+});
+
+test('loadFS preserves corrupt or inaccessible saved data and enters read-only mode', () => {
+  const loadCode = extractBetween(script, 'function loadFS(){', 'function saveFS(){');
+  const defaults = { name:'NEXORA', type:'folder', children:[{name:'Documents',type:'folder',children:[]}] };
+  const makeLoader = storage => new Function(
+    'defaultFiles','fileSystemLoadIssue','cloneVirtualTree','validateSavedVirtualTree','localStorage','console',
+    loadCode+';return {loadFS,getIssue:()=>fileSystemLoadIssue};'
+  )(defaults, null, value=>JSON.parse(JSON.stringify(value)), validateTree, storage, {warn(){}});
+  let writes = 0;
+  const corrupt = makeLoader({getItem(){return '{invalid json';},setItem(){writes++;}});
+  assert.deepEqual(corrupt.loadFS(), defaults);
+  assert.match(corrupt.getIssue().message, /JSON|position|property/i);
+  assert.equal(writes, 0, 'loading invalid data must never overwrite its original value');
+  const denied = makeLoader({getItem(){throw new Error('Storage access denied');},setItem(){writes++;}});
+  assert.deepEqual(denied.loadFS(), defaults);
+  assert.match(denied.getIssue().message, /Storage access denied/);
+  assert.equal(writes, 0);
+});
+
+test('resetVirtualFiles snapshots invalid saved data before replacing it', () => {
+  const resetCode = extractBetween(script, 'function resetVirtualFiles(){', 'function validVirtualName');
+  const defaults = { name:'NEXORA', type:'folder', children:[{name:'Documents',type:'folder',children:[]}] };
+  const initial = { name:'NEXORA', type:'folder', children:[{name:'Broken',type:'file',content:'old'}] };
+  const originalRaw = '{invalid saved workspace bytes';
+  const makeHarness = (storage, savedTree=initial) => new Function(
+    'initialTree','initialIssue','defaultTree','storage',
+    `
+      let fileSystem=initialTree,fileSystemLoadIssue=initialIssue;
+      const defaultFiles=defaultTree;
+      const cloneVirtualTree=value=>JSON.parse(JSON.stringify(value));
+      const localStorage=storage;
+      const console={warn(){}},toast=()=>{};
+      function saveFS(){
+        if(fileSystemLoadIssue)return false;
+        try{localStorage.setItem('nexora-files',JSON.stringify(fileSystem));return true}catch{return false}
+      }
+      ${resetCode}
+      return {resetVirtualFiles,getState:()=>({fileSystem,fileSystemLoadIssue})};
+    `
+  )(savedTree,{message:'Saved virtual filesystem failed structural validation.'},defaults,storage);
+  const data = new Map([['nexora-files',originalRaw]]);
+  const storage = {
+    getItem:key=>data.has(key)?data.get(key):null,
+    setItem:(key,value)=>data.set(key,String(value))
+  };
+  const harness=makeHarness(storage);
+  assert.equal(harness.resetVirtualFiles(),true);
+  assert.equal(data.get('nexora-files-recovery-v1'),originalRaw);
+  assert.deepEqual(JSON.parse(data.get('nexora-files')),defaults);
+  assert.equal(harness.getState().fileSystemLoadIssue,null);
+
+  const blockedData = new Map([['nexora-files',originalRaw]]);
+  const blockedStorage = {
+    getItem:key=>blockedData.has(key)?blockedData.get(key):null,
+    setItem(){throw new Error('Storage quota exceeded');}
+  };
+  const blocked=makeHarness(blockedStorage);
+  const before=blocked.getState();
+  assert.equal(blocked.resetVirtualFiles(),false);
+  assert.deepEqual(blocked.getState(),before,'failed recovery snapshot must leave the existing workspace state unchanged');
+  assert.equal(blockedData.get('nexora-files'),originalRaw);
+});
+
 test('saveFS refuses startup-invalid filesystem states before writing storage', () => {
   const saveCode = extractBetween(script, 'function saveFS(){', 'function validVirtualName');
   let writes = 0, messages = [];
@@ -341,7 +416,7 @@ test('Node execution cannot delete network guards or spawn a network-capable chi
   assert.match(nested.at(-1).error, /Worker is disabled/);
 });
 
-test('HTML has the reviewed 3.4.9 version and bounded filename validation', () => {
+test('HTML has the reviewed 3.4.10 version and bounded filename validation', () => {
   assert.match(html, /3\.4\.9/);
   assert.match(script, /value\.length<=255/);
 });

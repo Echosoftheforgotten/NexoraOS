@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+This file records notable application and documentation changes. It is
+maintained manually and is not a complete commit history.
+
+## [3.4.10] — 2026-12-21
+
+### Reliability and release validation
+- Protected existing virtual files when persisted filesystem data fails validation or browser storage is unavailable; automatic writes remain blocked until an explicit reset.
+- Preserved a recovery snapshot before resetting an invalid saved workspace, and included that recovery snapshot in the explicit Clear local data action.
+- Added regression coverage for corrupt or inaccessible saved data, safe reset recovery, and JavaScript syntax parsing for the inline application scripts.
+- Added a release-version consistency check across the application, terminal, documentation and regression suite.
+- Synchronized the packaged application version and current-version documentation to 3.4.10.
+- CI runs the complete automated suite on Node.js 22 and 24.
 
 ### Project quality and maintainer workflow
 - Added GitHub Actions CI for pull requests, pushes and manual runs, testing
@@ -12,10 +23,6 @@
 - Added contributor, community conduct, manual QA and release-process guides.
 - Added weekly Dependabot checks for GitHub Actions dependencies.
 - Added EditorConfig defaults for consistent text-file formatting.
-
-
-This file records notable application and documentation changes. It is
-maintained manually and is not a complete commit history.
 
 ## [3.4.9] — 2026-12-21
 
@@ -68,3 +75,4 @@ maintained manually and is not a complete commit history.
   hosted website.
 - NEXORA OS is a browser simulator, not a native operating system or a
   security boundary for untrusted code.
+

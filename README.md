@@ -1,6 +1,6 @@
 # NEXORA OS
 
-**NEXORA OS 3.4.9 · Paint AI Studio Edition**
+**NEXORA OS 3.4.10 · Paint AI Studio Edition**
 
 **Copyright (c) 2026 NEXORA. All rights reserved.**
 
@@ -10,7 +10,7 @@ NEXORA OS is a browser-based desktop simulator built with HTML, CSS and JavaScri
 
 - **Live website:** https://echosoftheforgotten.github.io/NexoraOS/
 - **Source repository:** https://github.com/Echosoftheforgotten/NexoraOS
-- **Current packaged version:** 3.4.9
+- **Current packaged version:** 3.4.10
 
 NEXORA OS runs inside a web browser. It is **not** a native operating system, a Windows replacement, or a security boundary around your computer. Its file system and Task Manager are simulated by the application; they do not browse your real drive or inspect or control Windows processes.
 
@@ -257,7 +257,7 @@ The screenshots directory currently contains instructions only. Genuine screensh
 
 ## Project status
 
-The current published application is NEXORA OS 3.4.9 · Paint AI Studio Edition. The project owner reports that the deployed experience is working in their current environment. Browser compatibility, storage behaviour and third-party provider connectivity can still vary by browser, device, network and provider.
+The current published application is NEXORA OS 3.4.10 · Paint AI Studio Edition. The project owner reports that the deployed experience is working in their current environment. Browser compatibility, storage behaviour and third-party provider connectivity can still vary by browser, device, network and provider.
 
 See CHANGELOG.md for the current release notes.
 

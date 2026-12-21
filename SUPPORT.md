@@ -1,6 +1,6 @@
 # Support and Troubleshooting
 
-**NEXORA OS 3.4.9 · Paint AI Studio Edition**
+**NEXORA OS 3.4.10 · Paint AI Studio Edition**
 
 **Copyright (c) 2026 NEXORA. All rights reserved.**
 

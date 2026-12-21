@@ -230,6 +230,7 @@ const defaultFiles={
     {name:'Desktop',type:'folder',children:[]}
   ]
 };
+let fileSystemLoadIssue=null;
 let fileSystem=loadFS();
 function cloneVirtualTree(value){return typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))}
 function validateSavedVirtualTree(root){
@@ -261,17 +262,48 @@ function validateSavedVirtualTree(root){
  return visit(root,0,true);
 }
 function loadFS(){
+ let raw=null;
  try{
-  const raw=localStorage.getItem('nexora-files');
+  raw=localStorage.getItem('nexora-files');
   if(!raw)return cloneVirtualTree(defaultFiles);
   const parsed=JSON.parse(raw),validated=validateSavedVirtualTree(parsed);
   if(!validated)throw new Error('Saved virtual filesystem failed structural validation.');
   return validated;
- }catch(err){console.warn('[NEXORA] Could not safely load saved virtual files; using the starter filesystem. The original saved value was not overwritten.',err);return cloneVirtualTree(defaultFiles)}
+ }catch(err){
+  fileSystemLoadIssue={message:String(err&&err.message||err),detectedAt:new Date().toISOString()};
+  console.warn('[NEXORA] Could not safely load saved virtual files; the starter view is read-only and the original saved value was not overwritten.',err);
+  return cloneVirtualTree(defaultFiles);
+ }
 }
 function saveFS(){
+ if(fileSystemLoadIssue){
+  console.warn('[NEXORA] Virtual filesystem write blocked to protect the existing saved workspace.',fileSystemLoadIssue);
+  return false;
+ }
  try{if(!validateSavedVirtualTree(fileSystem))throw new Error('Virtual filesystem limits exceeded or invalid structure.');const payload=JSON.stringify(fileSystem);localStorage.setItem('nexora-files',payload);return true}
  catch(err){console.warn('[NEXORA] Virtual filesystem save failed.',err);toast('Storage unavailable','NEXORA could not save this change. The filesystem was kept unchanged; check filename, size and browser storage limits.');return false}
+}
+function resetVirtualFiles(){
+ const previous=fileSystem,previousIssue=fileSystemLoadIssue;
+ if(previousIssue){
+  try{
+   const raw=localStorage.getItem('nexora-files');
+   if(raw===null)throw new Error('The original saved workspace could not be read.');
+   if(localStorage.getItem('nexora-files-recovery-v1')===null){
+    localStorage.setItem('nexora-files-recovery-v1',raw);
+   }
+  }catch(err){
+   console.warn('[NEXORA] Explicit filesystem reset blocked because a recovery copy could not be secured.',err);
+   toast('Reset blocked','NEXORA could not preserve the original workspace. No saved files were changed.');
+   return false;
+  }
+ }
+ fileSystem=cloneVirtualTree(defaultFiles);
+ fileSystemLoadIssue=null;
+ if(saveFS())return true;
+ fileSystem=previous;
+ fileSystemLoadIssue=previousIssue;
+ return false;
 }
 function validVirtualName(name){const value=String(name??'');return !!value.trim()&&value.length<=255&&value===value.trim()&&value!=='.'&&value!=='..'&&!/[\\/:*?"<>|]/.test(value)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -379,7 +411,7 @@ function wireSettings(w){const body=$('.window-body',w.el),content=$('#settings-
  if(id==='personal')content.innerHTML=`<h2>Personalization</h2><p class="muted small">Tune the look of your desktop.</p><h3>Accent color</h3><div class="accent-options">${['#63a7ff','#9b83ff','#ef78a8','#36c7a0','#f2a65a','#e5d56a'].map(c=>`<button class="accent-dot" data-accent="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div><h3>Wallpaper</h3><div class="wall-options">${wallpapers.map((x,i)=>`<button class="wall-choice" data-wall="${i}" style="background:${x.css}" title="${x.name}"></button>`).join('')}</div><div class="setting-row"><span>Theme<small>Switch the interface appearance.</small></span><select id="theme-select"><option value="dark">Dark</option><option value="light">Light</option></select></div><div class="setting-row"><span>Desktop labels<small>Show the NEXORA desktop branding.</small></span><input type="checkbox" id="brand-toggle" checked></div>`;
  if(id==='system')content.innerHTML=`<h2>System</h2><p class="muted small">NEXORA OS simulator settings.</p><div class="setting-row"><span>Storage<small>Virtual files saved in browser local storage.</small></span><b>${(new Blob([JSON.stringify(fileSystem)]).size/1024).toFixed(1)} KB</b></div><div class="setting-row"><span>Reset virtual files<small>Restore the original sample folders and files.</small></span><button data-reset-files>Reset files</button></div><div class="setting-row"><span>Clear saved settings<small>Reset the desktop appearance.</small></span><button data-reset-settings>Reset appearance</button></div><div class="tile" style="margin-top:18px"><b style="font-size:12px">Compatibility</b><p style="margin-top:5px">NEXORA OS is a browser-based simulator. It does not replace Windows or access your computer's real files, programs, hardware settings or processes.</p></div>`;
  if(id==='about')content.innerHTML=aboutHTML();}
- body.addEventListener('click',e=>{const t=e.target.closest('[data-setting-tab],[data-setting-jump]');if(t)tab(t.dataset.settingTab||t.dataset.settingJump);const a=e.target.closest('[data-accent]');if(a)setAccent(a.dataset.accent);const wa=e.target.closest('[data-wall]');if(wa)setWallpaper(Number(wa.dataset.wall));if(e.target.closest('[data-reset-files]')){if(confirm('Restore the original sample folders? This removes your virtual files.')){const previous=fileSystem;fileSystem=cloneVirtualTree(defaultFiles);if(saveFS()){toast('Files reset','Sample folders restored.');tab('system')}else{fileSystem=previous;toast('Reset failed','Your previous virtual files were restored.')}}}if(e.target.closest('[data-reset-settings]')){setAccent('#63a7ff');setWallpaper(0);setTheme('dark');toast('Appearance reset');tab('personal')}});content.addEventListener('change',e=>{if(e.target.id==='theme-select')setTheme(e.target.value);if(e.target.id==='brand-toggle')$('.wallpaper-label').style.display=e.target.checked?'block':'none'});tab('home')}
+ body.addEventListener('click',e=>{const t=e.target.closest('[data-setting-tab],[data-setting-jump]');if(t)tab(t.dataset.settingTab||t.dataset.settingJump);const a=e.target.closest('[data-accent]');if(a)setAccent(a.dataset.accent);const wa=e.target.closest('[data-wall]');if(wa)setWallpaper(Number(wa.dataset.wall));if(e.target.closest('[data-reset-files]')){if(confirm('Restore the original sample folders? This removes your virtual files.')){if(resetVirtualFiles()){toast('Files reset','Sample folders restored.');tab('system')}else{toast('Reset failed','The saved workspace was preserved. Check browser storage and try again.')}}}if(e.target.closest('[data-reset-settings]')){setAccent('#63a7ff');setWallpaper(0);setTheme('dark');toast('Appearance reset');tab('personal')}});content.addEventListener('change',e=>{if(e.target.id==='theme-select')setTheme(e.target.value);if(e.target.id==='brand-toggle')$('.wallpaper-label').style.display=e.target.checked?'block':'none'});tab('home')}
 function setAccent(c){document.documentElement.style.setProperty('--accent',c);const rgb=c.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)).join(',');document.documentElement.style.setProperty('--accent-rgb',rgb);try{localStorage.setItem('nexora-accent',c)}catch{}}
 function setWallpaper(i){desktop.style.setProperty('--wallpaper',wallpapers[i].css);try{localStorage.setItem('nexora-wallpaper',String(i))}catch{}}
 function setTheme(theme){if(theme==='light'){document.documentElement.style.setProperty('--text','#172235');document.documentElement.style.setProperty('--muted','#53647b');document.documentElement.style.setProperty('--surface','rgba(239,245,252,.92)');document.documentElement.style.setProperty('--surface2','rgba(225,235,247,.96)');document.documentElement.style.setProperty('--line','rgba(20,40,70,.16)');document.documentElement.style.setProperty('--taskbar','rgba(235,243,252,.78)')}else{document.documentElement.style.setProperty('--text','#f6f8fc');document.documentElement.style.setProperty('--muted','#aebbd0');document.documentElement.style.setProperty('--surface','rgba(18,27,43,.86)');document.documentElement.style.setProperty('--surface2','rgba(30,43,64,.92)');document.documentElement.style.setProperty('--line','rgba(255,255,255,.12)');document.documentElement.style.setProperty('--taskbar','rgba(10,17,29,.72)')}try{localStorage.setItem('nexora-theme',theme)}catch{}}
@@ -753,7 +785,7 @@ if(id==='accounts')html=`<h1>Accounts</h1><p class="muted">This build uses a loc
 if(id==='privacy')html=`<h1>Privacy & security</h1><p class="muted">Control this simulator’s locally stored data.</p>${row('Local data','Your virtual files and settings are stored in browser local storage','<button data-nx-clear-data>Clear local data</button>')}${row('Camera permission','Camera access requires your approval','<button data-launch="camera">Review in Camera</button>')}${row('Script execution','Script Lab runs JavaScript in sandboxed iframes','<span class="nx-status-pill">Sandboxed</span>')}<div class="nx-info-box">Do not store passwords or sensitive documents in this demo environment.</div>`;
 if(id==='accessibility')html=`<h1>Accessibility</h1><p class="muted">Adjust the simulator interface and performance.</p>${row('Larger interface text','Increase text size in application surfaces','<select id="nx-font"><option value="13px">Default</option><option value="15px">Large</option><option value="17px">Extra large</option></select>')}${row('Reduce motion','Disable most window animations and transitions','<input id="nx-motion" type="checkbox" aria-label="Reduce motion" '+(nxReadPreference('nexora-reduce-motion')||nxReadPreference('nexora-potato-mode')?'checked':'')+' '+(nxReadPreference('nexora-potato-mode')?'disabled':'')+'>')}${row('Potato mode','Use a lightweight desktop: remove costly visual effects, simplify the wallpaper, and reduce off-screen rendering','<input id="nx-potato" type="checkbox" aria-label="Potato mode" '+(nxReadPreference('nexora-potato-mode')?'checked':'')+'>')}`;
 if(id==='about')html=`<h1>About</h1><div class="nx-about-card"><div class="nx-about-logo">N</div><h2>NEXORA OS</h2><p>Version 3.4.9</p><div class="nx-info-box">A Windows-inspired desktop simulator built with HTML, CSS and JavaScript. It runs inside your browser and uses a local virtual filesystem.</div><div class="nx-setting-row"><b>Runtime</b><span>Browser sandbox</span></div><div class="nx-setting-row"><b>Storage</b><span>Local browser storage</span></div></div>`;main.innerHTML=html}
-body.addEventListener('click',e=>{const b=e.target.closest('[data-setting-page]');if(b)page(b.dataset.settingPage);const a=e.target.closest('[data-nx-accent]');if(a)setAccent(a.dataset.nxAccent);const wall=e.target.closest('[data-nx-wall]');if(wall)setWallpaper(Number(wall.dataset.nxWall));if(e.target.closest('[data-nx-reset-files]')&&confirm('Restore the sample virtual files?')){const previous=fileSystem;fileSystem=cloneVirtualTree(defaultFiles);if(saveFS())page('system');else{fileSystem=previous;toast('Reset failed','Your previous virtual files were restored.')}}if(e.target.closest('[data-nx-reload]'))location.reload();if(e.target.closest('[data-nx-clear-data]')&&confirm('Clear NEXORA virtual files and appearance settings?')){try{['nexora-files','nexora-accent','nexora-wallpaper','nexora-theme','nexora-reduce-motion','nexora-potato-mode'].forEach(k=>localStorage.removeItem(k));location.reload()}catch{toast('Could not clear local data','Browser storage permissions prevented this operation.')}}if(e.target.closest('[data-nx-network-test]'))nxOpenExternal('https://www.microsoft.com');});body.addEventListener('change',e=>{if(e.target.id==='nx-theme')setTheme(e.target.value);if(e.target.id==='nx-brand')$('.wallpaper-label').style.display=e.target.checked?'block':'none';if(e.target.id==='nx-brightness')desktop.style.filter=`brightness(${Number(e.target.value)/100})`;if(e.target.id==='nx-font')document.documentElement.style.setProperty('--nx-app-font',e.target.value);if(e.target.id==='nx-motion'){try{localStorage.setItem('nexora-reduce-motion',e.target.checked?'1':'0')}catch(_){};document.documentElement.classList.toggle('nx-reduce-motion',e.target.checked||nxReadPreference('nexora-potato-mode'))}if(e.target.id==='nx-potato'){const enabled=e.target.checked;try{localStorage.setItem('nexora-potato-mode',enabled?'1':'0')}catch(_){};const motion=$('#nx-motion',main);if(motion){motion.checked=enabled||nxReadPreference('nexora-reduce-motion');motion.disabled=enabled}applyNexoraOsPerformanceMode(enabled)}if(e.target.id==='nx-search-engine'){try{localStorage.setItem('nx-search-engine',e.target.value)}catch{toast('Setting not saved','Browser storage is unavailable.')}}});$('#settings-search',body).addEventListener('input',e=>{const q=e.target.value.toLowerCase();nav.forEach(b=>{b.style.display=b.textContent.toLowerCase().includes(q)||b.dataset.settingPage.includes(q)?'':'none'})});page('home')}
+body.addEventListener('click',e=>{const b=e.target.closest('[data-setting-page]');if(b)page(b.dataset.settingPage);const a=e.target.closest('[data-nx-accent]');if(a)setAccent(a.dataset.nxAccent);const wall=e.target.closest('[data-nx-wall]');if(wall)setWallpaper(Number(wall.dataset.nxWall));if(e.target.closest('[data-nx-reset-files]')&&confirm('Restore the sample virtual files?')){if(resetVirtualFiles())page('system');else toast('Reset failed','The saved workspace was preserved. Check browser storage and try again.')}if(e.target.closest('[data-nx-reload]'))location.reload();if(e.target.closest('[data-nx-clear-data]')&&confirm('Clear NEXORA virtual files and appearance settings?')){try{['nexora-files','nexora-accent','nexora-wallpaper','nexora-theme','nexora-reduce-motion','nexora-potato-mode'].forEach(k=>localStorage.removeItem(k));location.reload()}catch{toast('Could not clear local data','Browser storage permissions prevented this operation.')}}if(e.target.closest('[data-nx-network-test]'))nxOpenExternal('https://www.microsoft.com');});body.addEventListener('change',e=>{if(e.target.id==='nx-theme')setTheme(e.target.value);if(e.target.id==='nx-brand')$('.wallpaper-label').style.display=e.target.checked?'block':'none';if(e.target.id==='nx-brightness')desktop.style.filter=`brightness(${Number(e.target.value)/100})`;if(e.target.id==='nx-font')document.documentElement.style.setProperty('--nx-app-font',e.target.value);if(e.target.id==='nx-motion'){try{localStorage.setItem('nexora-reduce-motion',e.target.checked?'1':'0')}catch(_){};document.documentElement.classList.toggle('nx-reduce-motion',e.target.checked||nxReadPreference('nexora-potato-mode'))}if(e.target.id==='nx-potato'){const enabled=e.target.checked;try{localStorage.setItem('nexora-potato-mode',enabled?'1':'0')}catch(_){};const motion=$('#nx-motion',main);if(motion){motion.checked=enabled||nxReadPreference('nexora-reduce-motion');motion.disabled=enabled}applyNexoraOsPerformanceMode(enabled)}if(e.target.id==='nx-search-engine'){try{localStorage.setItem('nx-search-engine',e.target.value)}catch{toast('Setting not saved','Browser storage is unavailable.')}}});$('#settings-search',body).addEventListener('input',e=>{const q=e.target.value.toLowerCase();nav.forEach(b=>{b.style.display=b.textContent.toLowerCase().includes(q)||b.dataset.settingPage.includes(q)?'':'none'})});page('home')}
 function nxReadPreference(key){try{return localStorage.getItem(key)==='1'}catch(_){return false}}
 function applyNexoraOsPerformanceMode(potatoOverride){
  const potato=typeof potatoOverride==='boolean'?potatoOverride:nxReadPreference('nexora-potato-mode');
@@ -1624,7 +1656,7 @@ registerInstalledWebApps();downloadsBootFolder();
 
 try{const netLabel=$('#network-status');if(netLabel)netLabel.textContent=navigator.onLine?'Online':'Offline';window.addEventListener('online',()=>{if(netLabel)netLabel.textContent='Online'});window.addEventListener('offline',()=>{if(netLabel)netLabel.textContent='Offline'})}catch{}
 
-buildDesktop();toast('Welcome to NEXORA OS','Double-click a desktop icon or open Start to begin.');
+buildDesktop();if(fileSystemLoadIssue)toast('Saved workspace protected','NEXORA could not validate the previous virtual files. The starter view is read-only; your saved data was not overwritten.');else toast('Welcome to NEXORA OS','Double-click a desktop icon or open Start to begin.');
 })();
 </script>
 </body>

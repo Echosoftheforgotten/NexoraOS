@@ -79,6 +79,15 @@ Use [QA-CHECKLIST.md](QA-CHECKLIST.md) for additional verification.
 - Keep changes focused. Avoid reformatting the large single-file application
   when the change does not require it.
 
+## Architecture and project references
+
+Before changing application structure, persistence, browser integrations or
+execution features, review the [architecture overview](docs/ARCHITECTURE.md)
+and [data and privacy guide](docs/DATA-AND-PRIVACY.md). Browser-specific
+requirements are described in [browser compatibility](docs/BROWSER-COMPATIBILITY.md).
+The [examples folder](examples/README.md) contains small starter files for
+manual development-tool checks.
+
 ## Pull requests
 
 A pull request should explain the user problem, the change, compatibility

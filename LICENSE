@@ -1,36 +1,49 @@
-NEXORA — PROPRIETARY LICENSE NOTICE
+NEXORA OS — PROPRIETARY COPYRIGHT NOTICE
 
 Copyright (c) 2026 NEXORA. All rights reserved.
 
-The source code, object code, design, documentation, graphics, branding, and
-other materials in this repository (collectively, the "Materials") are
-proprietary.
+NEXORA OS and the original source code, design, documentation, graphics,
+branding and other materials made available in this repository
+(collectively, the "Materials") are proprietary to NEXORA, except for
+third-party materials that remain the property of their respective owners.
 
-NO LICENSE IS GRANTED BY THE PUBLICATION OR AVAILABILITY OF THIS REPOSITORY.
+ALL RIGHTS ARE RESERVED BY NEXORA.
 
-Except where the copyright owner has given prior express written permission,
-you may not, to the extent permitted by applicable law:
+NO OPEN-SOURCE LICENSE OR GENERAL PUBLIC LICENSE IS GRANTED.
 
-- copy, reproduce, or redistribute the Materials;
-- modify, adapt, translate, or create derivative works from the Materials;
-- publish, sublicense, sell, rent, lease, or commercially exploit the Materials;
-- host the Materials or make them available as a service;
-- remove or alter ownership, copyright, or proprietary notices.
+Except for rights that arise under applicable law or the platform terms
+governing GitHub's service, no permission is granted to copy, modify, adapt,
+translate, prepare derivative works from, redistribute, publish, sublicense,
+sell, rent, lease, commercially exploit, or independently host the Materials.
 
-No rights are granted by implication, estoppel, or otherwise.
+IMPORTANT — PUBLIC GITHUB REPOSITORY
 
-Access to this repository does not grant a separate license to the Materials.
-Permissions available under GitHub's platform terms for viewing or interacting
-with a repository do not grant additional rights to copy, modify, or exploit
-the Materials.
+This repository is public. GitHub's Terms of Service grant other GitHub users
+certain rights in public repository content, including the ability to view and
+fork that content through GitHub's service. This notice does not attempt to
+cancel, restrict or override rights granted by GitHub's applicable Terms of
+Service. Those platform rights are limited to the scope described by GitHub
+and are not a separate general-purpose license from NEXORA.
 
-Third-party components, libraries, APIs, and services are subject to their
-own licenses and terms. This notice does not claim ownership of third-party
-materials or override their licenses.
+Read the current GitHub Terms of Service:
+https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
 
-For permission requests, contact the project owner through the contact method
-published on the official NEXORA repository page.
+THIRD-PARTY MATERIALS
 
-This notice is a project license statement and is not legal advice. The
-copyright owner should confirm the correct legal rights-holder name and seek
-jurisdiction-specific legal review before relying on this notice.
+Third-party libraries, runtime resources, APIs, services, data, trademarks,
+logos and other third-party materials are not claimed as owned by NEXORA.
+They remain subject to their respective owners' licenses, terms and policies.
+Where third-party license notices are required, those notices apply to the
+relevant third-party material and do not grant rights to NEXORA-owned content.
+
+PERMISSION REQUESTS
+
+For permission beyond the rights described above, contact the project owner
+through a contact method published on the official NEXORA project profile or
+repository. Do not post passwords, API keys, access tokens or other secrets
+in a public request.
+
+This notice records the project's intended proprietary status. It is not
+legal advice. The rights holder should obtain qualified legal advice for
+jurisdiction-specific questions and before relying on this notice in a
+commercial or enforcement context.

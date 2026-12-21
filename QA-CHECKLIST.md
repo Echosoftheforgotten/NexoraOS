@@ -57,6 +57,16 @@ useful. This is a practical checklist, not a formal certification.
       technology.
 - [ ] Check that reduced-motion preferences are respected where supported.
 
+## Documentation and examples
+
+- [ ] Confirm README repository layout and project-document links are current.
+- [ ] Check that architecture, privacy and browser guidance match the release.
+- [ ] Run the JavaScript starter example in a supported NEXORA development tool.
+- [ ] Check the Python starter example when Python runtime resources are available.
+- [ ] Open and inspect the HTML starter page without adding private data.
+- [ ] Confirm documentation examples do not imply host access or security
+      guarantees that the browser simulator does not provide.
+
 ## Record the result
 
 **Version / commit:**  

@@ -454,13 +454,56 @@ function processRows(){return [...windows.values()].filter(w=>!w.closed).map(w=>
 function terminalHTML(){return `<div class="nx-terminal"><div class="nx-term-menu"><span>NEXORA Terminal</span><span class="muted">Advanced virtual shell · isolated environment</span><button data-term-clear title="Clear visible output">Clear</button><button data-term-copy title="Copy terminal output">Copy</button><button data-term-export title="Download terminal output">Export log</button><button data-term-font="down" title="Decrease terminal text size">A−</button><button data-term-font="up" title="Increase terminal text size">A+</button></div><div class="nx-term-output" id="term-output"><div class="nx-term-banner">NEXORA OS [Version 3.4.9 · Paint AI Studio]<br>Copyright (c) NEXORA. All rights reserved.</div><div>Type <b>help</b> to list commands. Use <b>help command</b> for details. Supports pipelines <b>|</b>, redirection <b>&gt;</b>/<b>&gt;&gt;</b>, and chaining <b>&amp;&amp;</b>, <b>||</b>, <b>;</b>.</div><br></div><div class="nx-term-entry"><span id="term-prompt">PS NEXORA:\&gt;</span><input id="term-input" autocomplete="off" spellcheck="false" aria-label="Terminal command" placeholder="Enter a command..."></div><div class="nx-term-footer"><span id="term-location">Location: /</span><span id="term-last-status">Ready</span><span>Browser virtual shell</span></div></div>`}
 function wireTerminal(w){
  const body=$('.window-body',w.el),output=$('#term-output',body),input=$('#term-input',body),prompt=$('#term-prompt',body),location=$('#term-location',body),last=$('#term-last-status',body);
- let cwd='/',history=[],hi=0,dirStack=[],hackRunToken=0,hackActive=false,envVars={USER:'NEXORA\\LocalUser',HOSTNAME:'NEXORA-DESKTOP',HOME:'/',OS:'NEXORA OS 3.4.9'};
+ let cwd='/',history=[],hi=0,dirStack=[],hackRunToken=0,hackActive=false,hackModeApplied=false,hackWasMaximized=false,hackOriginalTitle='',hackOriginalFooter='',hackHud=null,envVars={USER:'NEXORA\\LocalUser',HOSTNAME:'NEXORA-DESKTOP',HOME:'/',OS:'NEXORA OS 3.4.9'};
  try{const saved=JSON.parse(localStorage.getItem('nx-terminal-state')||'{}');if(saved&&typeof saved==='object'){if(typeof saved.cwd==='string'&&findFolder(saved.cwd))cwd=saved.cwd;if(Array.isArray(saved.history))history=saved.history.filter(x=>typeof x==='string').map(x=>x.slice(0,4000)).slice(-300);if(Array.isArray(saved.dirStack))dirStack=saved.dirStack.filter(x=>typeof x==='string'&&findFolder(x)).slice(-50);if(saved.envVars&&typeof saved.envVars==='object'&&!Array.isArray(saved.envVars)){for(const [k,v] of Object.entries(saved.envVars).slice(0,50)){if(/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(k)&&typeof v==='string')envVars[k.toUpperCase()]=v.slice(0,2000)}}}}catch{}
  const persistTerminal=()=>{try{localStorage.setItem('nx-terminal-state',JSON.stringify({cwd,history:history.slice(-300),dirStack:dirStack.slice(-50),envVars:Object.fromEntries(Object.entries(envVars).slice(0,50))}))}catch{}};
  const appAliases={nexora:'nexora','nexora ai':'nexora',ai:'nexora',edge:'browser','microsoft edge':'browser',msedge:'browser',browser:'browser',explorer:'explorer','file explorer':'explorer',files:'explorer',word:'word',excel:'excel',camera:'camera',python:'python','python editor':'python',paint:'paint',mspaint:'paint',code:'codeeditor',codeeditor:'codeeditor',terminal:'terminal',cmd:'terminal',powershell:'terminal',settings:'settings',calculator:'calculator',calc:'calculator',notepad:'notepad',taskmgr:'taskmanager',taskmanager:'taskmanager',calendar:'calendar',photos:'photos',mail:'mail',store:'store','app library':'store',downloads:'downloads',help:'help'};
  Object.entries(apps).forEach(([id,a])=>{appAliases[id.toLowerCase()]=id;appAliases[String(a.name||'').toLowerCase()]=id});
  const commandNames=['help','hack','clear','cls','pwd','cd','dir','ls','tree','mkdir','md','touch','type','cat','more','write','append','echo','del','erase','rm','rmdir','rd','copy','xcopy','move','ren','rename','find','findstr','grep','select-string','sls','replace-text','head','tail','wc','measure-object','measure','sort','uniq','reverse','tee','fc','diff','compare-object','json','format-json','test-path','resolve-path','checksum','where','attrib','calc','node','npm','apps','get-childitem','get-content','get-location','get-process','stop-process','new-item','remove-item','copy-item','move-item','clear-host','set-location','open','start','browser','search','tasklist','taskkill','whoami','hostname','date','time','ver','systeminfo','ipconfig','netstat','ping','netstatus','curl','theme','wallpaper','backup','history','env','set','get','unset','pushd','popd','stat','du','edit','which','title','color','mode','vol','chcp','path','exit'];
  function write(s,kind='out'){const d=document.createElement('div');d.className='nx-term-'+kind;const value=String(s);d.textContent=value.length>50000?value.slice(0,50000)+'\n[Terminal output truncated at 50,000 characters.]':value;output.append(d);while(output.childElementCount>2000)output.firstElementChild?.remove();output.scrollTop=output.scrollHeight}
+ function ensureHackTheme(){if(document.getElementById('nx-hack-console-theme'))return;const style=document.createElement('style');style.id='nx-hack-console-theme';style.textContent=`
+.window.nx-hack-fullscreen{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;resize:none!important;border:0!important;border-radius:0!important;z-index:11999!important;box-shadow:none!important}
+.window.nx-hack-fullscreen .titlebar,.window.nx-hack-fullscreen>.statusbar{display:none!important}
+.window.nx-hack-fullscreen .window-body{height:100%!important;min-height:0!important;flex:1!important;overflow:hidden!important}
+.window.nx-hack-fullscreen .nx-terminal{position:relative!important;isolation:isolate;overflow:hidden!important;background:radial-gradient(ellipse at 18% 0%,rgba(0,255,190,.13),transparent 38%),radial-gradient(ellipse at 92% 90%,rgba(0,146,255,.12),transparent 34%),#03070d!important;color:#d9fff5!important;font-size:13px!important}
+.window.nx-hack-fullscreen .nx-terminal:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(102,255,213,.15) 4px)}
+.window.nx-hack-fullscreen .nx-term-menu{position:relative;z-index:2;min-height:42px;padding:7px 18px;background:rgba(3,17,23,.96)!important;border-bottom:1px solid rgba(48,255,197,.26)!important;color:#a9d8d0}
+.window.nx-hack-fullscreen .nx-term-menu>span:first-child{color:#5bffd0!important;letter-spacing:.14em;text-transform:uppercase}
+.window.nx-hack-fullscreen .nx-term-menu .muted{color:#729c98!important}
+.window.nx-hack-fullscreen .nx-term-menu button{background:#09231f!important;border-color:#18564b!important;color:#a8f7df!important}
+.window.nx-hack-fullscreen .nx-hack-hud{position:relative;z-index:2;flex:0 0 auto;padding:20px clamp(16px,3vw,44px) 16px;background:linear-gradient(105deg,rgba(4,25,27,.98),rgba(5,17,28,.96));border-bottom:1px solid rgba(50,255,199,.23);box-shadow:0 12px 45px rgba(0,0,0,.24)}
+.window.nx-hack-fullscreen .nx-hack-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.window.nx-hack-fullscreen .nx-hack-kicker{color:#62f5cd;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.window.nx-hack-fullscreen .nx-hack-title{color:#e5fff8;font-size:clamp(20px,3vw,34px);font-weight:750;letter-spacing:.12em;margin-top:5px;text-shadow:0 0 22px rgba(68,255,202,.22)}
+.window.nx-hack-fullscreen .nx-hack-subtitle{color:#83a9a5;font-size:11px;letter-spacing:.16em;margin-top:4px}
+.window.nx-hack-fullscreen .nx-hack-session{display:grid;gap:5px;text-align:right;font-size:10px;color:#779d99;letter-spacing:.12em}
+.window.nx-hack-fullscreen .nx-hack-session strong{font-size:15px;color:#c8fff0;letter-spacing:.08em}
+.window.nx-hack-fullscreen .nx-hack-live{color:#5dffd0;font-weight:700}
+.window.nx-hack-fullscreen .nx-hack-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.window.nx-hack-fullscreen .nx-hack-stat{padding:10px 13px;border:1px solid rgba(73,220,188,.18);border-radius:8px;background:rgba(7,35,36,.56);min-width:0}
+.window.nx-hack-fullscreen .nx-hack-stat-label{color:#78a39c;font-size:9px;letter-spacing:.15em}
+.window.nx-hack-fullscreen .nx-hack-stat-value{color:#d5fff2;font-size:21px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.window.nx-hack-fullscreen .nx-hack-progress{margin-top:16px}
+.window.nx-hack-fullscreen .nx-hack-progress-meta{display:flex;justify-content:space-between;gap:12px;color:#8cb8ae;font-size:10px;letter-spacing:.09em;margin-bottom:7px}
+.window.nx-hack-fullscreen .nx-hack-progress-meta strong{color:#5bffd0;font-variant-numeric:tabular-nums}
+.window.nx-hack-fullscreen .nx-hack-track{height:8px;border-radius:20px;background:#0b1b20;border:1px solid rgba(82,255,205,.2);overflow:hidden}
+.window.nx-hack-fullscreen .nx-hack-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#00b98c,#50ffd1,#47aaff);box-shadow:0 0 18px rgba(54,255,200,.65);transition:width .16s ease}
+.window.nx-hack-fullscreen .nx-term-output{position:relative;z-index:1;flex:1;min-height:0;padding:20px clamp(16px,3vw,44px) 26px;background:transparent!important;color:#c8e9df!important;font-size:clamp(12px,.95vw,14px)!important;line-height:1.65!important}
+.window.nx-hack-fullscreen .nx-term-banner{color:#5ef5ca!important}
+.window.nx-hack-fullscreen .nx-term-cmd{color:#8bdcff!important}
+.window.nx-hack-fullscreen .nx-term-out{color:#c4e9de!important;margin:4px 0}
+.window.nx-hack-fullscreen .nx-term-hack-phase{color:#5fffd0!important;font-weight:800;letter-spacing:.1em;margin-top:15px;text-shadow:0 0 13px rgba(60,255,198,.2)}
+.window.nx-hack-fullscreen .nx-term-hack-detail{color:#84a9a3!important;padding-left:18px}
+.window.nx-hack-fullscreen .nx-term-hack-ok{color:#9cffb7!important;font-weight:700;padding-left:18px}
+.window.nx-hack-fullscreen .nx-term-entry{position:relative;z-index:2;background:#04120f;border-top:1px solid rgba(68,255,200,.23)!important;padding:13px 20px}
+.window.nx-hack-fullscreen .nx-term-entry span{color:#5dffd0!important;font-weight:700}
+.window.nx-hack-fullscreen .nx-term-entry input{color:#e2fff7!important;caret-color:#5dffd0}
+.window.nx-hack-fullscreen .nx-term-footer{position:relative;z-index:2;height:27px;background:#020b0d!important;border-top:1px solid rgba(68,255,200,.14)!important;color:#739b93!important}
+@media(max-width:700px){.window.nx-hack-fullscreen .nx-hack-hud{padding:14px 14px 12px}.window.nx-hack-fullscreen .nx-hack-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.window.nx-hack-fullscreen .nx-hack-stat{padding:8px 10px}.window.nx-hack-fullscreen .nx-hack-stat-value{font-size:17px}.window.nx-hack-fullscreen .nx-term-output{padding:14px}.window.nx-hack-fullscreen .nx-hack-session{text-align:left}}
+`;document.head.append(style)}
+ function applyHackMode(){if(!hackModeApplied){hackWasMaximized=!!w.maximized;hackOriginalTitle=$('.window-title',w.el)?.textContent||'Terminal';hackOriginalFooter=w.el.querySelector('.nx-term-footer span:last-child')?.textContent||'Browser virtual shell'}ensureHackTheme();if(!w.maximized)maximizeWindow(w.id);w.el.classList.add('nx-hack-fullscreen');hackModeApplied=true;focusWindow(w.id);const titleNode=$('.window-title',w.el);if(titleNode)titleNode.textContent='NEXORA SECURITY CONSOLE';const footerNode=w.el.querySelector('.nx-term-footer span:last-child');if(footerNode)footerNode.textContent='LOCAL SECURITY CONSOLE'}
+ function restoreHackMode(){if(!hackModeApplied)return;w.el.classList.remove('nx-hack-fullscreen');hackHud?.remove();hackHud=null;const titleNode=$('.window-title',w.el);if(titleNode)titleNode.textContent=hackOriginalTitle;const footerNode=w.el.querySelector('.nx-term-footer span:last-child');if(footerNode)footerNode.textContent=hackOriginalFooter;const restoreWindow=!hackWasMaximized;hackModeApplied=false;if(restoreWindow&&w.maximized)maximizeWindow(w.id);input.focus()}
+ function createHackHud(session,metrics){const hud=document.createElement('section');hud.className='nx-hack-hud';hud.innerHTML='<div class="nx-hack-head"><div><div class="nx-hack-kicker">NEXORA / SYSTEMS ASSURANCE</div><div class="nx-hack-title">SECURITY OPERATIONS</div><div class="nx-hack-subtitle">LOCAL WORKSPACE DIAGNOSTICS</div></div><div class="nx-hack-session"><span>SESSION IDENTIFIER</span><strong data-hack-session></strong><span class="nx-hack-live">● LIVE CONSOLE</span></div></div><div class="nx-hack-stats"><div class="nx-hack-stat"><div class="nx-hack-stat-label">WORKSPACE ITEMS</div><div class="nx-hack-stat-value" data-hack-items>0</div></div><div class="nx-hack-stat"><div class="nx-hack-stat-label">REGISTERED APPS</div><div class="nx-hack-stat-value" data-hack-apps>0</div></div><div class="nx-hack-stat"><div class="nx-hack-stat-label">OPEN WINDOWS</div><div class="nx-hack-stat-value" data-hack-windows>0</div></div><div class="nx-hack-stat"><div class="nx-hack-stat-label">SHELL COMMANDS</div><div class="nx-hack-stat-value" data-hack-commands>0</div></div></div><div class="nx-hack-progress"><div class="nx-hack-progress-meta"><span data-hack-phase>Preparing local diagnostics…</span><strong data-hack-percent>0%</strong></div><div class="nx-hack-track"><div class="nx-hack-fill" data-hack-progress></div></div></div>';const set=(selector,value)=>{const node=hud.querySelector(selector);if(node)node.textContent=String(value)};set('[data-hack-session]',session);set('[data-hack-items]',metrics.files+metrics.folders);set('[data-hack-apps]',metrics.apps);set('[data-hack-windows]',metrics.windows);set('[data-hack-commands]',metrics.commands);const menu=body.querySelector('.nx-term-menu');if(menu)menu.insertAdjacentElement('afterend',hud);else body.prepend(hud);hackHud=hud;return hud}
  function resolvePath(p){let raw=String(p??'').trim();if(!raw||raw==='.')return cwd;if(raw==='~')return '/';raw=raw.replace(/\\/g,'/');if(/^NEXORA:/i.test(raw))raw=raw.replace(/^NEXORA:/i,'');else if(/^C:(?:\/NEXORA)?(?:\/|$)/i.test(raw))raw=raw.replace(/^C:(?:\/NEXORA)?/i,'');else if(/^[A-Z]:/i.test(raw))throw new Error('Only the NEXORA virtual drive is available. Use NEXORA:\\Documents or /Documents.');if(!raw.startsWith('/'))raw=(cwd==='/'?'':cwd)+'/'+raw;const parts=[];for(const x of raw.split('/')){if(!x||x==='.')continue;if(x==='..'){parts.pop();continue}if(!validVirtualName(x))throw new Error('Invalid virtual path segment: '+x);parts.push(x)}return '/'+parts.join('/')}
  function basename(p){return p.split('/').filter(Boolean).pop()||'/'}
  function parentPath(p){const a=p.split('/').filter(Boolean);a.pop();return '/'+a.join('/')}
@@ -495,45 +538,83 @@ async function runSandboxedNode(code,filePath,args=[],checkOnly=false){
  function splitPipeline(raw){const out=[];let rest=raw;while(true){const p=splitAtOperator(rest,'|');if(!p){if(rest.trim())out.push(rest.trim());break}if(!p.left)throw new Error('A pipeline needs a command before |.');out.push(p.left);rest=p.right;if(!rest)throw new Error('A pipeline needs a command after |.')}return out}
  function splitShellCommands(raw){const parts=[];let current='',quote='',nextOperator=null;for(let i=0;i<raw.length;i++){const ch=raw[i];if(quote){current+=ch;if(ch===quote)quote='';else if(ch==='\\'&&raw[i+1]===quote)current+=raw[++i];continue}if(ch==='"'||ch==="'"){quote=ch;current+=ch;continue}if(ch===';'||(ch==='&'&&raw[i+1]==='&')||(ch==='|'&&raw[i+1]==='|')){const cmd=current.trim();if(cmd)parts.push({command:cmd,operator:nextOperator});current='';if(ch===';')nextOperator=';';else{nextOperator=ch+raw[i+1];i++}continue}current+=ch}const cmd=current.trim();if(cmd)parts.push({command:cmd,operator:nextOperator});return parts}
  function parseRedirection(raw){for(const op of ['>>','>']){const p=splitAtOperator(raw,op);if(p){if(!p.left||!p.right)throw new Error('Redirection syntax: command '+op+' filename');const t=tokenize(p.right);if(t.length!==1)throw new Error('Use one quoted virtual filename after '+op+'.');return {command:p.left,target:t[0],append:op==='>>'}}}return {command:raw,target:null,append:false}}
- async function runSingle(raw,stdin=''){const a=tokenize(raw),cmd=(a.shift()||'').toLowerCase(),arg=a[0],rest=a.slice(1).join(' ');if(!cmd)return;let status='OK';try{switch(cmd){
+ async function runSingle(raw,stdin=''){const a=tokenize(raw),cmd=(a.shift()||'').toLowerCase(),arg=a[0],rest=a.slice(1).join(' ');if(!cmd)return;if(hackActive){hackRunToken++;hackActive=false;restoreHackMode();if(cmd!=='hack')write('[CONSOLE] Immersive session closed. Returning to the standard terminal.','warn')}let status='OK';try{switch(cmd){
   case'help':write(help(arg));break;
   case'hack':{
    const token=++hackRunToken;
    hackActive=true;
+   applyHackMode();
+   output.innerHTML='';
    const session='NX-'+Date.now().toString(36).slice(-6).toUpperCase();
-   const stages=[
-    ['Initialising NEXORA security console','Core diagnostics initialised'],
-    ['Resolving local environment','Local environment confirmed'],
-    ['Enumerating virtual desktop services','Service inventory complete'],
-    ['Checking workspace access boundaries','Access boundaries verified'],
-    ['Validating local workspace integrity','Workspace checks complete'],
-    ['Preparing session report','Report ready']
+   const metrics={files:0,folders:0,apps:Object.keys(apps||{}).length,windows:[...windows.values()].filter(x=>!x.closed&&!x.minimized).length,commands:commandNames.length};
+   try{walk(fileSystem,'/',node=>{if(node.type==='folder')metrics.folders++;else metrics.files++})}catch{}
+   const hud=createHackHud(session,metrics);
+   const phases=[
+    ['SESSION INITIALISATION','Session context created and terminal attached.'],
+    ['DESKTOP CONTEXT','Current NEXORA desktop state captured.'],
+    ['APPLICATION REGISTRY','Registered application entries enumerated.'],
+    ['WINDOW INVENTORY','Open NEXORA application windows counted.'],
+    ['VIRTUAL FILESYSTEM','Local virtual folders and files counted.'],
+    ['PATH VALIDATION','Current virtual working directory checked.'],
+    ['COMMAND CATALOGUE','Registered shell commands indexed.'],
+    ['PIPELINE ENGINE','Pipeline and command-chain handlers reviewed.'],
+    ['REDIRECTION ROUTING','Virtual output redirection handlers reviewed.'],
+    ['SESSION HISTORY','Saved command-history entries counted.'],
+    ['INPUT ROUTING','Terminal input and keyboard controls inspected.'],
+    ['OUTPUT VIEWPORT','Console output surface prepared.'],
+    ['LOCAL STORAGE MODEL','Browser-local virtual storage boundary identified.'],
+    ['APPLICATION FOCUS','Active NEXORA window focus context checked.'],
+    ['REPORT GENERATION','Local diagnostics summary assembled.']
    ];
+   const totalTicks=phases.length*5;
+   const stamp=()=>new Date().toLocaleTimeString();
    write('');
-   write('NEXORA SECURITY CONSOLE  //  '+session);
-   write('TARGET: NEXORA LOCAL WORKSPACE');
-   write('----------------------------------------------------');
+   write('NEXORA SECURITY OPERATIONS  //  '+session,'hack-phase');
+   write('SCOPE: LOCAL NEXORA WORKSPACE     MODE: SYSTEMS ASSURANCE','hack-detail');
+   write('------------------------------------------------------------','hack-detail');
    const advance=(index,step)=>{
-    if(token!==hackRunToken)return;
-    if(index>=stages.length){
-     hackActive=false;
-     write('----------------------------------------------------');
-     write('SESSION STATUS          : COMPLETE');
-     write('LOCAL WORKSPACE         : VERIFIED');
-     write('SECURITY CONSOLE        : READY');
-     last.textContent='READY';
+    if(token!==hackRunToken||!hackActive||!w.el.isConnected)return;
+    if(index>=phases.length){
+     const pctNode=hud.querySelector('[data-hack-percent]');
+     const fill=hud.querySelector('[data-hack-progress]');
+     const phaseNode=hud.querySelector('[data-hack-phase]');
+     if(pctNode)pctNode.textContent='100%';
+     if(fill)fill.style.width='100%';
+     if(phaseNode)phaseNode.textContent='LOCAL DIAGNOSTICS COMPLETE';
+     write('------------------------------------------------------------','hack-detail');
+     write('WORKSPACE FILES          : '+metrics.files,'hack-ok');
+     write('WORKSPACE FOLDERS        : '+metrics.folders,'hack-ok');
+     write('REGISTERED APPLICATIONS  : '+metrics.apps,'hack-ok');
+     write('OPEN NEXORA WINDOWS      : '+metrics.windows,'hack-ok');
+     write('REGISTERED SHELL COMMANDS: '+metrics.commands,'hack-ok');
+     write('SAVED HISTORY ENTRIES    : '+history.length,'hack-ok');
+     write('CURRENT VIRTUAL PATH     : '+(findFolder(cwd)?'VALID':'REVIEW')+'  '+cwd,'hack-ok');
+     write('REMOTE SYSTEMS           : NOT CONTACTED','hack-detail');
+     write('NETWORK REQUESTS         : NONE','hack-detail');
+     write('RESULT                   : LOCAL SESSION CHECK COMPLETE','hack-phase');
+     last.textContent='COMPLETE';
+     setTimeout(()=>{if(token===hackRunToken&&hackActive){hackActive=false;restoreHackMode();last.textContent='Ready'}},2600);
      return;
     }
-    if(step===0)write('['+new Date().toLocaleTimeString()+'] '+String(index+1).padStart(2,'0')+'/'+stages.length+'  '+stages[index][0]);
-    const pct=step*25;
-    write('  ['+'#'.repeat(step*4)+'.'.repeat(16-step*4)+'] '+String(pct).padStart(3)+'%');
-    if(step<4)setTimeout(()=>advance(index,step+1),120);
+    if(step===0){
+     write('['+stamp()+']  '+String(index+1).padStart(2,'0')+'/'+String(phases.length).padStart(2,'0')+'  '+phases[index][0],'hack-phase');
+     write('       '+phases[index][1],'hack-detail');
+    }
+    const completed=index*5+step+1;
+    const pct=Math.min(99,Math.floor(completed/totalTicks*100));
+    const pctNode=hud.querySelector('[data-hack-percent]');
+    const fill=hud.querySelector('[data-hack-progress]');
+    const phaseNode=hud.querySelector('[data-hack-phase]');
+    if(pctNode)pctNode.textContent=pct+'%';
+    if(fill)fill.style.width=pct+'%';
+    if(phaseNode)phaseNode.textContent=phases[index][0];
+    if(step<4)setTimeout(()=>advance(index,step+1),145);
     else{
-     write('  [OK] '+stages[index][1]);
-     setTimeout(()=>advance(index+1,0),190);
+     write('       [OK]  '+String(pct).padStart(2,' ')+'%','hack-ok');
+     setTimeout(()=>advance(index+1,0),245);
     }
    };
-   setTimeout(()=>{if(token===hackRunToken&&hackActive)last.textContent='RUNNING'},0);
+   last.textContent='RUNNING';
    advance(0,0);
    break;
   }
@@ -628,7 +709,7 @@ async function runSandboxedNode(code,filePath,args=[],checkOnly=false){
  let commandQueue=Promise.resolve();
  function enqueueCommand(raw){const command=String(raw??'').trim();if(!command)return Promise.resolve('OK');const task=commandQueue.then(async()=>{write('PS NEXORA:'+('\\'+cwd.replace(/^\//,'').replaceAll('/','\\'))+'> '+command,'cmd');history.push(command);if(history.length>300)history.shift();hi=history.length;persistTerminal();last.textContent='Running…';await run(command);return last.textContent});commandQueue=task.catch(err=>{write('Command queue error: '+String(err?.message||err),'err');last.textContent='ERROR'});return task}
  function locationProtocol(){return window.location?.protocol||'unknown'}
- input.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&hackActive){e.preventDefault();hackRunToken++;hackActive=false;write('^C','warn');write('Current operation interrupted.','warn');last.textContent='INTERRUPTED';return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='l'){e.preventDefault();output.innerHTML='';return}if(e.key==='Enter'){const v=input.value;input.value='';if(v.trim())enqueueCommand(v)}else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);input.value=history[hi]||''}else if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(history.length,hi+1);input.value=history[hi]||''}else if(e.key==='Tab'){e.preventDefault();const val=input.value.trim().toLowerCase();const match=commandNames.filter(x=>x.startsWith(val));if(match.length===1)input.value=match[0]+' '}});
+ input.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&hackActive){e.preventDefault();hackRunToken++;hackActive=false;write('^C','warn');write('Current operation interrupted.','warn');restoreHackMode();last.textContent='INTERRUPTED';return}if(e.key==='Escape'&&hackActive){e.preventDefault();hackRunToken++;hackActive=false;write('ESC','warn');write('Immersive console closed by user.','warn');restoreHackMode();last.textContent='INTERRUPTED';return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='l'){e.preventDefault();output.innerHTML='';return}if(e.key==='Enter'){const v=input.value;input.value='';if(v.trim())enqueueCommand(v)}else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);input.value=history[hi]||''}else if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(history.length,hi+1);input.value=history[hi]||''}else if(e.key==='Tab'){e.preventDefault();const val=input.value.trim().toLowerCase();const match=commandNames.filter(x=>x.startsWith(val));if(match.length===1)input.value=match[0]+' '}});
  body.addEventListener('click',async e=>{if(e.target.closest('[data-term-clear]'))output.innerHTML='';if(e.target.closest('[data-term-copy]')){try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(output.innerText);else{const area=document.createElement('textarea');area.value=output.innerText;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Clipboard permission unavailable')}toast('Copied','Terminal output copied.')}catch{toast('Clipboard unavailable','Use Export log instead.')}}if(e.target.closest('[data-term-export]'))nxTextFile('NEXORA-Terminal-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt',output.innerText);const font=e.target.closest('[data-term-font]');if(font){const key='nx-terminal-font-size';let size=12;try{size=Number(localStorage.getItem(key))||12}catch{}size=Math.max(10,Math.min(18,size+(font.dataset.termFont==='up'?1:-1)));output.style.fontSize=size+'px';try{localStorage.setItem(key,String(size))}catch{}}});
  try{const savedSize=Number(localStorage.getItem('nx-terminal-font-size'))||12;output.style.fontSize=Math.max(10,Math.min(18,savedSize))+'px'}catch{}
  w.nxTerminalAPI={run:async command=>{const cmd=String(command||'').trim();if(!cmd)throw new Error('A terminal command is required.');await enqueueCommand(cmd);return {ok:last.textContent!=='ERROR',cwd,output:output.innerText.slice(-20000),status:last.textContent}},getOutput:()=>({cwd,output:output.innerText.slice(-20000),status:last.textContent}),clear:()=>{output.innerHTML='';return true},export:()=>{nxTextFile('NEXORA-Terminal-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt',output.innerText);return true}};

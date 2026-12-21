@@ -22,7 +22,7 @@ test('HTML entry point declares a usable HTML5 document shell', () => {
   assert.match(html, /<html\s+lang=["']en["']/i);
   assert.match(html, /<meta\s+charset=["']utf-8["']/i);
   assert.match(html, /<meta\s+name=["']viewport["']/i);
-  assert.match(html, /<title>\s*NEXORA OS 3\.4\.10\b/i);
+  assert.match(html, /<title>\s*NEXORA OS 3\.4\.11\b/i);
   assert.match(html, /<body(?:\s|>)/i);
 });
 

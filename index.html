@@ -544,7 +544,6 @@ async function runSandboxedNode(code,filePath,args=[],checkOnly=false){
    const token=++hackRunToken;
    hackActive=true;
    applyHackMode();
-   output.innerHTML='';
    const session='NX-'+Date.now().toString(36).slice(-6).toUpperCase();
    const metrics={files:0,folders:0,apps:Object.keys(apps||{}).length,windows:[...windows.values()].filter(x=>!x.closed&&!x.minimized).length,commands:commandNames.length};
    try{walk(fileSystem,'/',node=>{if(node.type==='folder')metrics.folders++;else metrics.files++})}catch{}

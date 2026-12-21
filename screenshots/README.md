@@ -1,14 +1,24 @@
 # Screenshots
 
-This folder is reserved for genuine screenshots of NEXORA OS.
+This folder is reserved for genuine screenshots captured from the running
+NEXORA OS application.
 
-Add screenshots captured from the running application. Do not add fabricated UI, private conversations, API keys, access tokens, personal data or browser profile information.
+No product screenshots are included yet. Add them here after capturing the
+actual published or local application. Do not create mock screenshots that
+could be mistaken for the real interface.
 
 Suggested captures:
-- Desktop overview
-- Start menu and application launcher
-- Terminal and file explorer
-- Paint Studio
-- Code Editor and Python Editor
+- Desktop overview and Start menu.
+- File Explorer and the virtual folder layout.
+- Terminal showing the built-in help command.
+- Paint Studio with a sample project.
+- Word and Excel apps with non-sensitive sample content.
+- Code Editor, Python Editor and Script Lab.
+- Settings and personalization options.
 
-Use descriptive filenames and provide meaningful alternative text in the README or surrounding documentation when screenshots are referenced.
+Before committing an image:
+- Remove private conversations, personal information and browser profile data.
+- Never show API keys, passwords, access tokens or private URLs.
+- Use descriptive filenames.
+- Add useful alternative text when referencing the image from documentation.
+- Prefer clear, readable captures without unnecessary browser chrome.

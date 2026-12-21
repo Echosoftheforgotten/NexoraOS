@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a user-facing improvement for NEXORA OS.
+title: "[Feature]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests are reviewed for safety, privacy, reliability,
+        accessibility, performance and compatibility. Do not include secrets
+        or private user data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Explain the user need or limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe the behaviour you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Mention any existing workaround or other approach.
+    validations:
+      required: false

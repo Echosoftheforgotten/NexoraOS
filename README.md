@@ -4,6 +4,8 @@
 
 **Copyright (c) 2026 NEXORA. All rights reserved.**
 
+[![NEXORA OS CI](https://github.com/Echosoftheforgotten/NexoraOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Echosoftheforgotten/NexoraOS/actions/workflows/ci.yml)
+
 NEXORA OS is a browser-based desktop simulator built with HTML, CSS and JavaScript. It brings a desktop-style workspace, movable application windows, a taskbar, a virtual file system, creative tools, productivity apps and developer utilities into one page.
 
 - **Live website:** https://echosoftheforgotten.github.io/NexoraOS/
@@ -197,20 +199,27 @@ When reporting a bug, include the NEXORA OS version, browser and version, operat
 
 ## Run the regression tests
 
-Install Node.js 18 or newer, open a terminal in the repository root and run:
+Install Node.js 22 or newer, open a terminal in the repository root and run:
 
 ~~~bash
-node --test tests/regression.test.cjs
+node --test tests/*.test.cjs
 ~~~
 
-The current regression suite contains 30 targeted tests. It checks selected virtual-file-system, worker, editor, import, spreadsheet, permission and resource-cleanup behaviours. On the maintainer's test run for this documentation update, all 30 tests passed.
+The suite contains 30 targeted runtime regression tests plus project-integrity checks for the HTML entry point, version banner, canonical project links and security guidance. It covers selected virtual-file-system, worker, editor, import, spreadsheet, permission and resource-cleanup behaviours.
 
-These tests are not a substitute for manual testing in every supported browser, full end-to-end testing, accessibility evaluation or an independent security audit.
+GitHub Actions runs the complete suite automatically on pushes and pull requests, using Node.js 22 and 24. The workflow is dependency-free: no npm install or build step is required.
+
+A passing Node test run is not a substitute for manual testing in real browsers, full end-to-end testing, accessibility evaluation or an independent security audit. Use QA-CHECKLIST.md for additional release checks.
 
 ## Repository layout
 
 ~~~text
 NexoraOS/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   ├── workflows/ci.yml
+│   ├── dependabot.yml
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── index.html
 ├── README.md
 ├── LICENSE
@@ -218,8 +227,13 @@ NexoraOS/
 ├── ACCESSIBILITY.md
 ├── CHANGELOG.md
 ├── SUPPORT.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── RELEASING.md
+├── QA-CHECKLIST.md
 ├── tests/
-│   └── regression.test.cjs
+│   ├── regression.test.cjs
+│   └── project-structure.test.cjs
 └── screenshots/
     └── README.md
 ~~~
@@ -249,4 +263,8 @@ Third-party components, providers, trademarks, APIs and data remain subject to t
 - Accessibility statement: ACCESSIBILITY.md
 - Support and troubleshooting: SUPPORT.md
 - Release notes: CHANGELOG.md
+- Contributor guide: CONTRIBUTING.md
+- Community standards: CODE_OF_CONDUCT.md
+- Manual quality checklist: QA-CHECKLIST.md
+- Release checklist: RELEASING.md
 - Screenshots guidance: screenshots/README.md

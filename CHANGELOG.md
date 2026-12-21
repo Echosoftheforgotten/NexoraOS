@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Project quality and maintainer workflow
+- Added GitHub Actions CI for pull requests, pushes and manual runs, testing
+  the regression suite on Node.js 22 and 24 without installing dependencies.
+- Added repository-integrity tests for the HTML entry point, version banner,
+  canonical project links and security-boundary documentation.
+- Added structured bug, feature and accessibility issue forms, plus a
+  pull-request checklist.
+- Added contributor, community conduct, manual QA and release-process guides.
+- Added weekly Dependabot checks for GitHub Actions dependencies.
+- Added EditorConfig defaults for consistent text-file formatting.
+
+
 This file records notable application and documentation changes. It is
 maintained manually and is not a complete commit history.
 

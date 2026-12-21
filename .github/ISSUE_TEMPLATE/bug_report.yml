@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a reproducible problem in NEXORA OS.
+title: "[Bug]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, check SUPPORT.md for common fixes.
+        Never include passwords, API keys, access tokens, private conversations,
+        personal information or sensitive files. Use the Security policy for
+        suspected vulnerabilities instead of a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: NEXORA OS version
+      description: The version shown in the application.
+      placeholder: "3.4.9"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where are you running NEXORA OS?
+      options:
+        - GitHub Pages website
+        - Local HTTP server
+        - Local file URL
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Microsoft Edge 159"
+    validations:
+      required: true
+  - type: input
+    id: operating_system
+    attributes:
+      label: Operating system
+      placeholder: "Windows 10"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Describe the smallest sequence that reliably causes the issue.
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: Add relevant error messages only after removing all secrets and personal information.
+      render: text
+    validations:
+      required: false

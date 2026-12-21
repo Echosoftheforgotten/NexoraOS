@@ -1,0 +1,23 @@
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Local editor and temporary files
+*.bak
+*.backup
+*.tmp
+*.swp
+*.swo
+*.orig
+*.log
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Optional local tooling output
+node_modules/
+coverage/

@@ -417,7 +417,7 @@ test('Node execution cannot delete network guards or spawn a network-capable chi
   assert.match(nested.at(-1).error, /Worker is disabled/);
 });
 
-test('HTML has the reviewed 3.4.10 version and bounded filename validation', () => {
+test('HTML has the reviewed 3.4.11 version and bounded filename validation', () => {
   assert.match(html, /3\.4\.10/);
   assert.match(script, /value\.length<=255/);
 });

@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.11] — 2026-12-21
+
+### Diagnostics and developer experience
+- Added a built-in Diagnostics Center and the `doctor` Terminal command for local workspace, browser storage, capability, network-hint, app-catalogue and window-registry checks.
+- Added a temporary browser-storage write/read-back probe that restores its previous value and reports restoration failures.
+- Added privacy-conscious JSON diagnostics export containing status and counts, not virtual file names, file contents, chat history or provider credentials.
+- Added automated tests for healthy checks, protected recovery state, storage quota failures, probe restoration and report privacy.
+- Updated the app catalogue and release documentation to 3.4.11.
+
 This file records notable application and documentation changes. It is
 maintained manually and is not a complete commit history.
 

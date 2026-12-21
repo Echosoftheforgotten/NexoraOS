@@ -1,6 +1,6 @@
 # Support and Troubleshooting
 
-**NEXORA OS 3.4.10 · Paint AI Studio Edition**
+**NEXORA OS 3.4.11 · Paint AI Studio Edition**
 
 **Copyright (c) 2026 NEXORA. All rights reserved.**
 
@@ -44,6 +44,10 @@ Export a backup from the old location before switching.
 A provider may be unavailable, busy, rate-limited, restricted in your region,
 or affected by browser/network CORS rules. Check the selected provider and its
 current status. Do not assume a free-tier model or quota is permanent.
+
+### How do I check whether NEXORA is working correctly?
+
+Open Diagnostics from Start or the App Library, or run `doctor` in Terminal. It checks the local virtual workspace and browser capabilities. Exported reports contain health-check results and counts, not virtual file contents or provider credentials. A warning about network status is only the browser's connectivity hint; it does not prove that a particular provider is reachable.
 
 ### Does Task Manager show Windows processes?
 

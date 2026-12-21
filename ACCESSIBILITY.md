@@ -1,7 +1,7 @@
 # Accessibility Statement
 
 **Project:** NEXORA OS  
-**Version:** 3.4.9  
+**Version:** 3.4.11  
 **Copyright:** (c) 2026 NEXORA. All rights reserved.
 
 ## Commitment

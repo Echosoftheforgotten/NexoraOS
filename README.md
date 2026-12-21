@@ -1,6 +1,6 @@
 # NEXORA OS
 
-**NEXORA OS 3.4.10 · Paint AI Studio Edition**
+**NEXORA OS 3.4.11 · Paint AI Studio Edition**
 
 **Copyright (c) 2026 NEXORA. All rights reserved.**
 
@@ -10,7 +10,7 @@ NEXORA OS is a browser-based desktop simulator built with HTML, CSS and JavaScri
 
 - **Live website:** https://echosoftheforgotten.github.io/NexoraOS/
 - **Source repository:** https://github.com/Echosoftheforgotten/NexoraOS
-- **Current packaged version:** 3.4.10
+- **Current packaged version:** 3.4.11
 
 NEXORA OS runs inside a web browser. It is **not** a native operating system, a Windows replacement, or a security boundary around your computer. Its file system and Task Manager are simulated by the application; they do not browse your real drive or inspect or control Windows processes.
 
@@ -24,6 +24,7 @@ The exact availability of browser and provider features depends on your browser,
 - Task Manager for windows running inside the NEXORA simulator.
 - Settings for appearance, theme, accent colour and wallpaper.
 - Calendar and desktop panels.
+- System Diagnostics for local storage, virtual workspace, browser capability and app-registry checks, with privacy-conscious JSON export.
 
 ### Files and productivity
 - File Explorer and a browser-backed virtual file system.
@@ -102,6 +103,8 @@ The Terminal is a simulated command-line environment. It works with NEXORA's vir
 
 Useful commands to try:
 
+doctor
+
 ~~~text
 help
 help cd
@@ -115,6 +118,7 @@ backup
 ~~~
 
 - help lists available commands.
+- doctor runs local diagnostics without sending a report or virtual file contents to a server.
 - help command displays information about one command.
 - apps lists installed NEXORA applications.
 - open app launches an app; open file opens a supported virtual file.
@@ -257,7 +261,7 @@ The screenshots directory currently contains instructions only. Genuine screensh
 
 ## Project status
 
-The current published application is NEXORA OS 3.4.10 · Paint AI Studio Edition. The project owner reports that the deployed experience is working in their current environment. Browser compatibility, storage behaviour and third-party provider connectivity can still vary by browser, device, network and provider.
+The current published application is NEXORA OS 3.4.11 · Paint AI Studio Edition. The project owner reports that the deployed experience is working in their current environment. Browser compatibility, storage behaviour and third-party provider connectivity can still vary by browser, device, network and provider.
 
 See CHANGELOG.md for the current release notes.
 

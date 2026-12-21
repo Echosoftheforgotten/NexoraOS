@@ -11,6 +11,14 @@ useful. This is a practical checklist, not a formal certification.
 - [ ] Confirm GitHub Actions CI passes on the commit under review.
 - [ ] Review test output for skipped, cancelled or flaky tests.
 
+## Diagnostics
+
+- [ ] Open Diagnostics from Start or the App Library.
+- [ ] Run checks with working browser storage and confirm the temporary probe key is restored.
+- [ ] Simulate unavailable or quota-limited storage in a disposable test profile and confirm a clear failure is shown.
+- [ ] Export a JSON report and confirm it contains no virtual file names, contents, chat history or provider credentials.
+- [ ] Run `doctor` from Terminal and compare its summary with the Diagnostics app.
+
 ## Startup and navigation
 
 - [ ] Open the hosted application and a local HTTP-server copy.

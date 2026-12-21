@@ -1,7 +1,7 @@
 # Security Policy
 
 **Project:** NEXORA OS  
-**Current version:** 3.4.10  
+**Current version:** 3.4.11  
 **Copyright:** (c) 2026 NEXORA. All rights reserved.
 
 NEXORA OS is a browser-based desktop simulator. It is not a native operating
@@ -11,7 +11,7 @@ code. This policy explains how to report security concerns safely.
 ## Supported versions
 
 Report issues against the latest version published in this repository. The
-current packaged version is 3.4.10. Older versions may not receive fixes.
+current packaged version is 3.4.11. Older versions may not receive fixes.
 
 ## Reporting a vulnerability
 

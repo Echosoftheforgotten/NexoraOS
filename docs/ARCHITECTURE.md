@@ -1,6 +1,6 @@
 # NEXORA OS architecture overview
 
-**Application version described:** 3.4.10  
+**Application version described:** 3.4.11  
 **Implementation:** HTML, CSS and browser JavaScript  
 **Delivery:** Static GitHub Pages site
 
@@ -50,6 +50,7 @@ The major areas include:
 - **Creative:** Paint Studio, Photos and Camera.
 - **Development:** Terminal, Code Editor, Script Lab and Python Editor.
 - **Browser and AI:** NEXORA Browser, App Library and NEXORA AI integrations.
+- **Diagnostics:** local browser, storage, virtual file-system, application registry and window-registry health checks.
 
 The names above describe application surfaces, not native operating-system
 services. For example, the Terminal works with NEXORA's virtual paths; it is
@@ -107,6 +108,8 @@ and retention practices are not controlled by NEXORA.
 The primary site is published through GitHub Pages:
 
 https://echosoftheforgotten.github.io/NexoraOS/
+
+The Diagnostics Center runs in the browser and exports only status/count data; it does not upload a report. Its storage check uses a temporary key and attempts to restore its previous value.
 
 The repository's GitHub Actions workflow runs regression and project-integrity
 tests on Node.js 22 and 24. Those tests validate selected behaviours and

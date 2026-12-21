@@ -237,14 +237,15 @@ test('CSV import rejects files larger than 2 MB before reading text', () => {
 
 
 test('all inline classic application scripts parse as JavaScript', () => {
-  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   assert.ok(inlineScripts.length >= 2, 'Expected the early-boot and main application scripts');
-  for (const [index, match] of inlineScripts.entries()) {
+  for (let index = 0; index < inlineScripts.length; index++) {
+    const match = inlineScripts[index];
     const attributes = match[1] || '';
-    if (/\\btype\\s*=\\s*(["'])module\\1/i.test(attributes)) continue;
+    if (/\btype\s*=\s*(["'])module\1/i.test(attributes)) continue;
     assert.doesNotThrow(
-      () => new vm.Script(match[2], { filename: `index.html:inline-script-${index + 1}` }),
-      `Inline script ${index + 1} must parse before browser execution`
+      () => new vm.Script(match[2], { filename: 'index.html:inline-script-' + (index + 1) }),
+      'Inline script ' + (index + 1) + ' must parse before browser execution'
     );
   }
 });

@@ -418,6 +418,6 @@ test('Node execution cannot delete network guards or spawn a network-capable chi
 });
 
 test('HTML has the reviewed 3.4.10 version and bounded filename validation', () => {
-  assert.match(html, /3\.4\.9/);
+  assert.match(html, /3\.4\.10/);
   assert.match(script, /value\.length<=255/);
 });

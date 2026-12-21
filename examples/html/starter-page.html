@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My NEXORA Starter Page</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      max-width: 48rem;
+      margin: 3rem auto;
+      padding: 0 1.25rem;
+      line-height: 1.6;
+    }
+
+    button {
+      padding: 0.6rem 0.9rem;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    output {
+      display: block;
+      min-height: 1.6em;
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hello from NEXORA OS</h1>
+    <p>This is a small HTML page you can edit in Code Editor.</p>
+    <button id="demo-button" type="button">Try the button</button>
+    <output id="demo-output" aria-live="polite"></output>
+  </main>
+
+  <script>
+    const button = document.querySelector("#demo-button");
+    const output = document.querySelector("#demo-output");
+
+    button.addEventListener("click", () => {
+      output.textContent = "Your page is responding to JavaScript.";
+    });
+  </script>
+</body>
+</html>

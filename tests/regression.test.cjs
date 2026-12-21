@@ -239,8 +239,8 @@ test('CSV import rejects files larger than 2 MB before reading text', () => {
 test('saveFS refuses startup-invalid filesystem states before writing storage', () => {
   const saveCode = extractBetween(script, 'function saveFS(){', 'function validVirtualName');
   let writes = 0, messages = [];
-  const makeSave = tree => new Function('fileSystem','validateSavedVirtualTree','localStorage','console','toast', saveCode+';return saveFS;')(
-    tree, validateTree, { setItem(){writes++;} }, { warn(){} }, (...x)=>messages.push(x)
+  const makeSave = (tree, loadIssue = null) => new Function('fileSystem','fileSystemLoadIssue','validateSavedVirtualTree','localStorage','console','toast', saveCode+';return saveFS;')(
+    tree, loadIssue, validateTree, { setItem(){writes++;} }, { warn(){} }, (...x)=>messages.push(x)
   );
   const invalid = { name:'NEXORA', type:'folder', children:[{name:'large.txt',type:'file',content:'x'.repeat(2000001)}] };
   assert.equal(makeSave(invalid)(), false);
@@ -248,6 +248,9 @@ test('saveFS refuses startup-invalid filesystem states before writing storage', 
   const valid = { name:'NEXORA', type:'folder', children:[{name:'Docs',type:'folder',children:[]}] };
   assert.equal(makeSave(valid)(), true);
   assert.equal(writes, 1);
+  const startupInvalid = makeSave(valid, { message: 'Saved virtual filesystem failed structural validation.' });
+  assert.equal(startupInvalid(), false);
+  assert.equal(writes, 1, 'startup-invalid state must not write over the original saved value');
   assert.ok(messages.length >= 1);
 });
 

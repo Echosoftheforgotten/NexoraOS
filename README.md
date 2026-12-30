@@ -2,7 +2,7 @@
 
 **NEXORA OS 3.4.11 · Paint AI Studio Edition**
 
-**Copyright (c) 2026 NEXORA. All rights reserved.**
+**Copyright (c) 2026 NexoraOS. All rights reserved.**
 
 [![NEXORA OS CI](https://github.com/Echosoftheforgotten/NexoraOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Echosoftheforgotten/NexoraOS/actions/workflows/ci.yml)
 
